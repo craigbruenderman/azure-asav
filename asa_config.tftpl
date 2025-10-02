@@ -1,0 +1,33 @@
+interface GigabitEthernet0/0
+ no shutdown
+ nameif outside
+ ip address dhcp setroute
+!
+interface GigabitEthernet0/1
+ no shutdown
+ nameif inside
+ ip address dhcp 
+!
+interface GigabitEthernet0/2
+ no shutdown
+ ip address dhcp 
+!
+interface Management0/0
+ management-only
+ nameif management
+ security-level 0
+ ip address dhcp setroute
+!
+router bgp ${ASA_ASN}
+  bgp log-neighbor-changes
+  address-family ipv4 unicast
+    %{ for peer in AZURE_PEERS ~}
+neighbor ${peer} remote-as ${AZURE_ASN}
+    neighbor ${peer} ebgp-multihop 2
+    neighbor ${peer} activate
+    %{ endfor ~}
+exit-address-family
+!
+ntp server pool.ntp.org
+!
+ssh 0 0 management
